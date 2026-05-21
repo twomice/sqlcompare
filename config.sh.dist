@@ -1,5 +1,18 @@
+# Config version. Integer.
+# If this does not match what's in the actual config.sh,
+# execution will be stopped before action is taken.
+# Developers: Increment this version (and REQUIRED_CONFIG_VERSION in sqlcompare)
+# upon any meaningful change to this config.sh.dist file.
+CONFIG_VERSION=1;
+
 # mysql root password (sqlcompare will prompt if this is empty):
 DB_PASS="";
 
 # Space-delimited list of table names to ignore
 IGNORE_TABLES="";
+
+# Space-delimited list of wildcard patterns for table names to ignore. "Wildcard"
+# here means a %-containing string which is valid for mysql "SHOW TABLES LIKE '$wildcard',
+# e.g. 'log_% %cache%' will ignore all tables beginning with names beginning 'log_' and
+# all tables with names containing 'cache'.
+IGNORE_TABLES_WILDCARDS="";

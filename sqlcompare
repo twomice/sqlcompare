@@ -8,6 +8,10 @@
 # instead of the one containing this script).  See http://stackoverflow.com/a/246128
 MYDIR="$( cd -P "$( dirname "$(readlink -f "${BASH_SOURCE[0]}")" )" && pwd )/"
 
+# Expected config version. This line is the canonical definition of the required
+# config version.
+REQUIRED_CONFIG_VERSION=1;
+
 # Print usage.
 function usage {
   echo "Usage: $0 [options] DATABASE_NAME"
@@ -23,6 +27,21 @@ function usage {
   echo
   echo "See also: config.sh in $MYDIR.";
   exit 1;
+}
+
+# Print '--ignore-table' options for each ignored table.
+function addOptionIgnoredTables {
+  # Accommodate additional ignore tables from command-line.
+  IGNORE_TABLES="$IGNORE_TABLES $ADDL_IGNORE_TABLES"
+  for IGNORE_TABLE in $IGNORE_TABLES; do
+    echo -n " --ignore-table=${db}.$IGNORE_TABLE";
+  done
+
+  for IGNORE_TABLES_WILDCARD in $IGNORE_TABLES_WILDCARDS; do
+    for IGNORE_TABLE in $(mysql -u root -p$DB_PASS -D $db -N -e "show tables like '$IGNORE_TABLES_WILDCARD'"); do
+      echo -n " --ignore-table=${db}.${IGNORE_TABLE}"
+    done;
+  done;
 }
 
 # Process user-provided options.
@@ -68,6 +87,12 @@ else
   exit 1
 fi
 
+# Validate config.sh config_version against expected config version.
+if [[ -z "$CONFIG_VERSION" || "$CONFIG_VERSION" != "$REQUIRED_CONFIG_VERSION" ]]; then
+  echo "Config version '$CONFIG_VERSION' in config.sh does not match required config version '$REQUIRED_CONFIG_VERSION'. Exiting."
+  exit 1
+fi
+
 # Use additional config file if specified, or exit.
 if [[ -n "$ADDL_CONFIG" ]]; then
   if [[ -e "$ADDL_CONFIG" ]]; then
@@ -91,14 +116,9 @@ if [[ -z $DB_PASS ]]; then
   read -p "Please enter MySQL root password..." -s DB_PASS
 fi
 
-# Accommodate additional ignore tables from command-line.
-IGNORE_TABLES="$IGNORE_TABLES $ADDL_IGNORE_TABLES"
-
-
 DUMPOPTIONS="--complete-insert --no-create-info --skip-extended-insert --skip-lock-tables --skip-dump-date --routines";
-for IGNORE_TABLE in $IGNORE_TABLES; do
-  DUMPOPTIONS="$DUMPOPTIONS --ignore-table=${db}.$IGNORE_TABLE";
-done
+
+DUMPOPTIONS="$DUMPOPTIONS $(addOptionIgnoredTables)"
 
 echo mysqldump -u root -p$DB_PASS $DUMPOPTIONS $db;
 
