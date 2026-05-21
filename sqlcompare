@@ -127,12 +127,12 @@ DUMPOPTIONS="$DUMPOPTIONS $(addOptionIgnoredTables)"
 
 echo mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db;
 
-mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db > /tmp/before.sql
+mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db > /tmp/sqlcompare_before.sql
 
 echo "'Before' snapshot has been taken."
 read -p "Make your DB changes in the browser or elsewhere, then strike Enter here to continue with the 'after' snapshot."
 
-mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db > /tmp/after.sql
+mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db > /tmp/sqlcompare_after.sql
 
 if [[ "$USE_WORD_BASED_DIFF" == "1" ]]; then
   rm -rf /tmp/sqlcompare-git;
@@ -140,15 +140,15 @@ if [[ "$USE_WORD_BASED_DIFF" == "1" ]]; then
 ls -la /tmp/sqlcompare-git;
   cd /tmp/sqlcompare-git;
   git init;
-  mv /tmp/before.sql ./export.sql
+  mv /tmp/sqlcompare_before.sql ./export.sql
   git add export.sql
   git commit -a -m "initial commit";
-  mv /tmp/after.sql ./export.sql
+  mv /tmp/sqlcompare_after.sql ./export.sql
   git diff --text --word-diff=plain --word-diff-regex="[^[:space:],]+" --color --unified=0 | tail -n+5 > /tmp/sqlcompare.diff
   less -r /tmp/sqlcompare.diff
   echo 'diff stored in /tmp/sqlcompare.diff (use `less -r` for color handling)'
 else 
-  diff /tmp/{before,after}.sql > /tmp/sqlcompare.diff
+  diff /tmp/sqlcompare_{before,after}.sql > /tmp/sqlcompare.diff
   less /tmp/sqlcompare.diff
   echo 'diff stored in /tmp/sqlcompare.diff'
 fi;
