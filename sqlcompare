@@ -52,7 +52,6 @@ function addOptionIgnoredTables {
 # Process user-provided options.
 SHIFTCOUNT=0;
 while getopts :i:c:wh FLAG; do
-echo "$FLAG: $OPTARG";
   case $FLAG in
     i)
       ADDL_IGNORE_TABLES="$OPTARG";
@@ -81,6 +80,12 @@ shift $SHIFTCOUNT;
 if [[ "$#" > "1" ]]; then
   echo "ERROR: It looks like you've specified options after arguments. Options must be given BEFORE arguments.";
   exit 1;
+fi
+
+# Abort if $USE_WORD_BASED_DIFF and git isn't available.
+if [[ "$USE_WORD_BASED_DIFF" == "1" && -z "$(command -v git)" ]]; then
+  echo "Word-based diff (option -w) requires git, but git is not available. Exiting."
+  exit 1
 fi
 
 # Source config file or exit.
