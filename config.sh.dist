@@ -5,6 +5,9 @@
 # upon any meaningful change to this config.sh.dist file.
 CONFIG_VERSION=1;
 
+# mysql user (sqlcompare will default to 'root' if this is empty):
+DB_USER="";
+
 # mysql root password (sqlcompare will prompt if this is empty):
 DB_PASS="";
 
