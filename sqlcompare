@@ -141,8 +141,8 @@ mysqldump -u ${DB_USER} -p$DB_PASS $DUMPOPTIONS $db > /tmp/sqlcompare_after.sql
 
 if [[ "$USE_WORD_BASED_DIFF" == "1" ]]; then
   rm -rf /tmp/sqlcompare-git;
-  mkdir /tmp/sqlcompare-git
-ls -la /tmp/sqlcompare-git;
+  mkdir /tmp/sqlcompare-git;
+  ls -la /tmp/sqlcompare-git;
   cd /tmp/sqlcompare-git;
   git init;
   mv /tmp/sqlcompare_before.sql ./export.sql
