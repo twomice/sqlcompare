@@ -29,11 +29,6 @@ function usage {
   exit 1;
 }
 
-# Default to 'root' if DB_USER is not set.
-if [[ -z "${DB_USER}" ]]; then
-  DB_USER="root"
-fi
-
 # Print '--ignore-table' options for each ignored table.
 function addOptionIgnoredTables {
   # Accommodate additional ignore tables from command-line.
@@ -119,6 +114,11 @@ if [[ -n $1 ]]; then
   db=$1;
 else 
   usage;
+fi
+
+# Default to 'root' if DB_USER is not set.
+if [[ -z "${DB_USER}" ]]; then
+  DB_USER="root"
 fi
 
 if [[ -z $DB_PASS ]]; then
